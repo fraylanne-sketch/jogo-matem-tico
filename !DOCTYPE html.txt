@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATH LOGIC QUEST - 50 Fases</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #0c0c1d 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            opacity: 0.3;
+            animation: twinkle 10s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.5; }
+        }
+        
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 3px solid #00d4ff;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3em;
+            background: linear-gradient(45deg, #00d4ff, #7b2cbf, #ff006e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0,212,255,0.5);
+            letter-spacing: 3px;
+            animation: glow 3s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .stat-box {
+            background: rgba(0,212,255,0.1);
+            border: 2px solid #00d4ff;
+            border-radius: 15px;
+            padding: 15px 25px;
+            min-width: 120px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,212,255,0.3);
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+        
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .level-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .level-btn.locked {
+            background: linear-gradient(145deg, #2a2a3e, #1a1a2e);
+            color: #555;
+            cursor: not-allowed;
+            border: 2px solid #333;
+        }
+        
+        .level-btn.available {
+            background: linear-gradient(145deg, #00d4ff, #0099cc);
+            color: #000;
+            border: 2px solid #00d4ff;
+            box-shadow: 0 0 20px rgba(0,212,255,0.4);
+            animation: pulse 2s infinite;
+        }
+        
+        .level-btn.completed {
+            background: linear-gradient(145deg, #00ff88, #00cc66);
+            color: #000;
+            border: 2px solid #00ff88;
+        }
+        
+        .level-btn.current {
+            background: linear-gradient(145deg, #ff006e, #cc0055);
+            color: #fff;
+            border: 2px solid #ff006e;
+            box-shadow: 0 0 30px rgba(255,0,110,0.6);
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .level-btn:hover:not(.locked) {
+            transform: scale(1.1) rotate(5deg);
+            z-index: 10;
+        }
+        
+        .level-btn::after {
+            content: attr(data-stars);
+            position: absolute;
+            bottom: 2px;
+            right: 5px;
+            font-size: 0.7em;
+        }
+        
+        .game-screen {
+            display: none;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 20px 0;
+            border: 2px solid rgba(0,212,255,0.3);
+            backdrop-filter: blur(20px);
+            animation: slideIn 0.5s;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .game-screen.active {
+            display: block;
+        }
+        
+        .phase-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2em;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0,212,255,0.5);
+        }
+        
+        .problem-container {
+            background: linear-gradient(145deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2));
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            text-align: center;
+            border: 2px solid rgba(0,212,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .problem-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0,212,255,0.1), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .problem-text {
+            font-size: 2em;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .problem-text .highlight {
+            color: #ff006e;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+        
+        .problem-text .operation {
+            color: #00d4ff;
+            font-weight: 700;
+            font-size: 1.3em;
+        }
+        
+        .input-area {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .answer-input {
+            background: rgba(0,0,0,0.5);
+            border: 3px solid #00d4ff;
+            border-radius: 15px;
+            padding: 15px 30px;
+            font-size: 1.5em;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            width: 200px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .answer-input:focus {
+            outline: none;
+            box-shadow: 0 0 30px rgba(0,212,255,0.5);
+            transform: scale(1.05);
+        }
+        
+        .btn {
+            background: linear-gradient(145deg, #00d4ff, #0099cc);
+            border: none;
+            border-radius: 15px;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,212,255,0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(145deg, #ff006e, #cc0055);
+            color: #fff;
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 10px 30px rgba(255,0,110,0.4);
+        }
+        
+        .hint-box {
+            background: rgba(255,193,7,0.1);
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 15px 15px 0;
+            display: none;
+        }
+        
+        .hint-box.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            transition: width 0.5s;
+            box-shadow: 0 0 20px rgba(0,212,255,0.5);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal.active {
+            display: flex;
+            animation: modalIn 0.5s;
+        }
+        
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-content {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border: 3px solid #00d4ff;
+            border-radius: 30px;
+            padding: 50px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 0 50px rgba(0,212,255,0.3);
+        }
+        
+        .modal h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        
+        .success { color: #00ff88; }
+        .error { color: #ff006e; }
+        
+        .stars-display {
+            font-size: 3em;
+            margin: 20px 0;
+            letter-spacing: 10px;
+        }
+        
+        .timer {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5em;
+            color: #ff006e;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        
+        .easy { background: #00ff88; color: #000; }
+        .medium { background: #ffc107; color: #000; }
+        .hard { background: #ff006e; color: #fff; }
+        .expert { background: #7b2cbf; color: #fff; }
+        
+        .lives-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            font-size: 2em;
+        }
+        
+        .heart {
+            color: #ff006e;
+            animation: heartbeat 1s infinite;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .heart.lost {
+            color: #333;
+            animation: none;
+        }
+        
+        .category-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            h1 { font-size: 2em; }
+            .problem-text { font-size: 1.3em; }
+            .level-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+    
+    <div class="game-container">
+        <header>
+            <h1>⚡ MATH LOGIC QUEST ⚡</h1>
+            <p style="color: #00d4ff; font-size: 1.2em; margin-top: 10px;">50 Fases de Matemática e Lógica</p>
+            
+            <div class="stats-bar">
+                <div class="stat-box">
+                    <div class="stat-label">Fase Atual</div>
+                    <div class="stat-value" id="currentLevel">1</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Pontuação</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Estrelas</div>
+                    <div class="stat-value" id="totalStars">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Progresso</div>
+                    <div class="stat-value" id="progress">0%</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Menu de Fases -->
+        <div id="levelMenu" class="game-screen active">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="level-grid" id="levelGrid"></div>
+        </div>
+
+        <!-- Tela do Jogo -->
+        <div id="gameScreen" class="game-screen">
+            <div class="difficulty-badge" id="difficultyBadge">Fácil</div>
+            <h2 class="phase-title" id="phaseTitle">Fase 1</h2>
+            
+            <div class="lives-container" id="livesContainer">
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+            </div>
+            
+            <div class="timer" id="timer">⏱️ 00:00</div>
+            
+            <div class="problem-container">
+                <div class="category-icon" id="categoryIcon">🔢</div>
+                <div class="problem-text" id="problemText">
+                    Carregando...
+                </div>
+            </div>
+            
+            <div class="hint-box" id="hintBox">
+                <strong>💡 Dica:</strong> <span id="hintText"></span>
+            </div>
+            
+            <div class="input-area">
+                <input type="number" class="answer-input" id="answerInput" placeholder="?" autofocus>
+                <button class="btn" onclick="checkAnswer()">Verificar</button>
+                <button class="btn btn-secondary" onclick="showHint()">Dica (-50 pts)</button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="backToMenu()" style="background: #555;">Voltar ao Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Resultado -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Parabéns!</h2>
+            <div class="stars-display" id="modalStars">⭐⭐⭐</div>
+            <p id="modalMessage" style="font-size: 1.2em; margin: 20px 0;"></p>
+            <p id="modalScore" style="color: #00d4ff; font-size: 1.5em; font-weight: 700;"></p>
+            <div style="margin-top: 30px;">
+                <button class="btn" onclick="nextLevel()" id="nextBtn">Próxima Fase</button>
+                <button class="btn btn-secondary" onclick="backToMenu()" style="margin-left: 10px;">Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estrutura das 50 fases
+        const levels = [
+            // Fases 1-10: Adição e Subtração Básicas
+            { type: 'add', a: 5, b: 3, hint: 'Some os dois números' },
+            { type: 'sub', a: 10, b: 4, hint: 'Subtraia o segundo do primeiro' },
+            { type: 'add', a: 15, b: 27, hint: 'Adicione as dezenas e as unidades separadamente' },
+            { type: 'sub', a: 50, b: 23, hint: 'Empreste uma dezena se necessário' },
+            { type: 'add', a: 123, b: 456, hint: 'Some centena, dezena e unidade separadamente' },
+            { type: 'sub', a: 1000, b: 375, hint: 'Cuidado com os empréstimos sucessivos' },
+            { type: 'logic', text: 'Se 3 + 🍎 = 8, quanto vale 🍎?', answer: 5, hint: 'Subtraia 3 de 8' },
+            { type: 'logic', text: '15 - 🌟 = 9, quanto vale 🌟?', answer: 6, hint: 'Subtraia 9 de 15' },
+            { type: 'add3', a: 12, b: 15, c: 8, hint: 'Some dois primeiro, depois adicione o terceiro' },
+            { type: 'logic', text: '🎈 + 🎈 = 20. Quanto vale 🎈?', answer: 10, hint: 'Divida 20 por 2' },
+            
+            // Fases 11-20: Multiplicação e Divisão
+            { type: 'mul', a: 4, b: 7, hint: '4 × 7 é como 4 grupos de 7' },
+            { type: 'div', a: 48, b: 6, hint: 'Quantas vezes 6 cabe em 48?' },
+            { type: 'mul', a: 12, b: 8, hint: '10×8 + 2×8' },
+            { type: 'div', a: 144, b: 12, hint: '12 × 12 = ?' },
+            { type: 'logic', text: '6 × 🍕 = 42. Quanto vale 🍕?', answer: 7, hint: 'Divida 42 por 6' },
+            { type: 'logic', text: '🍰 ÷ 5 = 9. Quanto vale 🍰?', answer: 45, hint: 'Multiplique 5 por 9' },
+            { type: 'mul3', a: 2, b: 3, c: 4, hint: 'Multiplique da esquerda para direita' },
+            { type: 'logic', text: 'Se 8 × 7 = 56, então 80 × 7 = ?', answer: 560, hint: 'Adicione um zero ao resultado' },
+            { type: 'div', a: 1000, b: 8, hint: '1000 ÷ 2 = 500, 500 ÷ 2 = 250, 250 ÷ 2 = ?' },
+            { type: 'logic', text: '🎯 × 🎯 = 64. Quanto vale 🎯?', answer: 8, hint: 'Qual número vezes ele mesmo dá 64?' },
+            
+            // Fases 21-30: Operações Combinadas
+            { type: 'mixed', text: '12 + 8 × 2', answer: 28, hint: 'Multiplicação antes da adição' },
+            { type: 'mixed', text: '(15 - 5) × 3', answer: 30, hint: 'Resolva os parênteses primeiro' },
+            { type: 'mixed', text: '100 ÷ 4 + 15', answer: 40, hint: 'Divisão antes da adição' },
+            { type: 'mixed', text: '50 - 6 × 7', answer: 8, hint: 'Multiplique 6×7 primeiro, depois subtraia de 50' },
+            { type: 'logic', text: '2🍎 + 3🍎 = 25. Se 🍎 = 5, qual o valor da expressão?', answer: 25, hint: '2×5 + 3×5 = 10 + 15' },
+            { type: 'mixed', text: '36 ÷ 6 × 2', answer: 12, hint: 'Da esquerda para direita: 36÷6=6, depois 6×2' },
+            { type: 'mixed', text: '20 + 30 ÷ 5 - 4', answer: 22, hint: '30÷5=6, depois 20+6-4' },
+            { type: 'logic', text: 'Se ▲ = 4 e ■ = 7, quanto vale ▲ + ■ × 2?', answer: 18, hint: '4 + (7×2) = 4 + 14' },
+            { type: 'mixed', text: '(8 + 4) × (10 - 7)', answer: 36, hint: '12 × 3' },
+            { type: 'logic', text: '🎲 + 🎲 + 🎲 = 27, e 🎲 + ⭐ = 15. Quanto vale ⭐?', answer: 6, hint: '🎲 = 9, então 9 + ⭐ = 15' },
+            
+            // Fases 31-40: Raciocínio Lógico Avançado
+            { type: 'logic', text: 'Qual é o dobro da metade de 40?', answer: 40, hint: 'Metade de 40 é 20, dobro de 20 é 40' },
+            { type: 'logic', text: 'Se 3 gatos pegam 3 ratos em 3 minutos, quantos gatos pegam 100 ratos em 100 minutos?', answer: 3, hint: 'Cada gato pega 1 rato a cada 3 minutos' },
+            { type: 'logic', text: 'Numa família há 2 pais e 2 filhos, mas só 3 pessoas no total. Como?', answer: 3, hint: 'Avô, pai e filho' },
+            { type: 'logic', text: 'Um fazendeiro tem 17 ovelhas e todas morrem exceto 9. Quantas sobraram?', answer: 9, hint: 'Leia atentamente: "exceto 9"' },
+            { type: 'logic', text: 'Quantos números de 1 a 100 têm o dígito 7?', answer: 20, hint: '7, 17, 27... 70, 71, 72... 77 conta duas vezes!' },
+            { type: 'sequence', text: 'Qual o próximo número: 2, 6, 12, 20, 30, ?', answer: 42, hint: 'Diferenças: +4, +6, +8, +10, +12' },
+            { type: 'logic', text: 'Se A = 1, B = 2, C = 3... quanto vale A + B + C + D?', answer: 10, hint: '1 + 2 + 3 + 4' },
+            { type: 'logic', text: 'Um número vezes 3, mais 10, dividido por 2, menos 5, dá 10. Qual o número?', answer: 10, hint: 'Trabalhe de trás para frente: ((10+5)×2-10)÷3' },
+            { type: 'sequence', text: '1, 1, 2, 3, 5, 8, 13, ?', answer: 21, hint: 'Sequência de Fibonacci: some os dois anteriores' },
+            { type: 'logic', text: 'Em um lago há nenúfares que dobram de tamanho a cada dia. Em 30 dias cobrem o lago. Em quantos dias cobriram metade?', answer: 29, hint: 'Se dobra a cada dia, no dia 29 era metade' },
+            
+            // Fases 41-50: Desafios Mestres
+            { type: 'mixed', text: '√144 + 15 × 3 - 20', answer: 37, hint: '12 + 45 - 20' },
+            { type: 'logic', text: 'Três amigos compraram um jogo por R$30. Cada deu R$10. O dono devolveu R$5. Cada recebeu R$1 e sobraram R$2. Onde está o outro real? (Responda 0 se entendeu o erro)', answer: 0, hint: 'Não existe real perdido, é erro de contabilidade' },
+            { type: 'logic', text: 'Qual é o menor número divisível por 2, 3, 4, 5 e 6?', answer: 60, hint: 'MMC de 2,3,4,5,6' },
+            { type: 'logic', text: 'Se 5 máquinas fazem 5 peças em 5 minutos, quantas máquinas fazem 100 peças em 100 minutos?', answer: 5, hint: 'Cada máquina faz 1 peça em 5 minutos' },
+            { type: 'logic', text: 'Num relógio, quantas vezes os ponteiros se sobrepõem em 12 horas?', answer: 11, hint: 'Aproximadamente a cada 65 minutos, não 60' },
+            { type: 'logic', text: 'A soma de três números ímpares consecutivos é 99. Qual é o maior?', answer: 35, hint: '99 ÷ 3 = 33 (do meio), então 31, 33, 35' },
+            { type: 'logic', text: 'Se 1+2+3+...+100 = 5050, quanto é 2+4+6+...+200?', answer: 10100, hint: 'É o dobro da soma anterior' },
+            { type: 'logic', text: 'Um cubo tem 6 faces. Se pintarmos de azul e cortarmos em 27 cubinhos, quantos terão exatamente 2 faces azuis?', answer: 12, hint: 'São os cubinhos das arestas, sem os cantos' },
+            { type: 'logic', text: 'Quantos quadrados existem num tabuleiro de xadrez (8×8)?', answer: 204, hint: '64(1×1) + 49(2×2) + 36(3×3) + ... + 1(8×8)' },
+            { type: 'logic', text: 'Parabéns! Você completou todas as fases! Qual é a resposta da vida, o universo e tudo mais?', answer: 42, hint: 'Obrigado por jogar! 🎉' }
+        ];
+
+        let gameState = {
+            currentLevel: 1,
+            score: 0,
+            stars: 0,
+            lives: 3,
+            completedLevels: [],
+            levelStars: {},
+            startTime: null,
+            timerInterval: null
+        };
+
+        function initGame() {
+            renderLevelGrid();
+            updateStats();
+        }
+
+        function renderLevelGrid() {
+            const grid = document.getElementById('levelGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= 50; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'level-btn';
+                btn.textContent = i;
+                btn.onclick = () => startLevel(i);
+                
+                if (gameState.completedLevels.includes(i)) {
+                    btn.classList.add('completed');
+                    btn.setAttribute('data-stars', '⭐'.repeat(gameState.levelStars[i] || 1));
+                } else if (i === 1 || gameState.completedLevels.includes(i - 1)) {
+                    btn.classList.add('available');
+                    if (i === gameState.currentLevel) btn.classList.add('current');
+                } else {
+                    btn.classList.add('locked');
+                    btn.disabled = true;
+                }
+                
+                grid.appendChild(btn);
+            }
+            
+            const progress = (gameState.completedLevels.length / 50) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progress').textContent = Math.floor(progress) + '%';
+        }
+
+        function startLevel(levelNum) {
+            if (levelNum > 1 && !gameState.completedLevels.includes(levelNum - 1)) return;
+            
+            gameState.currentLevel = levelNum;
+            gameState.lives = 3;
+            gameState.startTime = Date.now();
+            
+            document.getElementById('levelMenu').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            const level = levels[levelNum - 1];
+            document.getElementById('phaseTitle').textContent = `Fase ${levelNum}`;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('hintBox').classList.remove('show');
+            document.getElementById('answerInput').focus();
+            
+            // Define dificuldade
+            const badge = document.getElementById('difficultyBadge');
+            if (levelNum <= 10) { badge.textContent = 'Fácil'; badge.className = 'difficulty-badge easy'; }
+            else if (levelNum <= 20) { badge.textContent = 'Médio'; badge.className = 'difficulty-badge medium'; }
+            else if (levelNum <= 30) { badge.textContent = 'Difícil'; badge.className = 'difficulty-badge hard'; }
+            else { badge.textContent = 'Especialista'; badge.className = 'difficulty-badge expert'; }
+            
+            // Renderiza problema
+            renderProblem(level);
+            updateLives();
+            startTimer();
+        }
+
+        function renderProblem(level) {
+            const container = document.getElementById('problemText');
+            const icon = document.getElementById('categoryIcon');
+            
+            let html = '';
+            
+            switch(level.type) {
+                case 'add':
+                    html = `<span class="highlight">${level.a}</span> <span class="operation">+</span> <span class="highlight">${level.b}</span> = ?`;
+                    icon.textContent = '➕';
+                    break;
+                case 'sub':
+                    html = `<span class="highlight">${level.a}</span> <span class="operation">-</span> <span class="highlight">${level.b}</span> = ?`;
+                    icon.textContent = '➖';
+                    break;
+                case 'mul':
+                    html = `<span class="highlight">${level.a}</span> <span class="operation">×</span> <span class="highlight">${level.b}</span> = ?`;
+                    icon.textContent = '✖️';
+                    break;
+                case 'div':
+                    html = `<span class="highlight">${level.a}</span> <span class="operation">÷</span> <span class="highlight">${level.b}</span> = ?`;
+                    icon.textContent = '➗';
+                    break;
+                case 'add3':
+                    html = `<span class="highlight">${level.a}</span> + <span class="highlight">${level.b}</span> + <span class="highlight">${level.c}</span> = ?`;
+                    icon.textContent = '🔢';
+                    break;
+                case 'mul3':
+                    html = `<span class="highlight">${level.a}</span> × <span class="highlight">${level.b}</span> × <span class="highlight">${level.c}</span> = ?`;
+                    icon.textContent = '⚡';
+                    break;
+                case 'mixed':
+                case 'logic':
+                case 'sequence':
+                    html = level.text;
+                    icon.textContent = level.type === 'sequence' ? '📊' : '🧩';
+                    break;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function getCorrectAnswer(level) {
+            switch(level.type) {
+                case 'add': return level.a + level.b;
+                case 'sub': return level.a - level.b;
+                case 'mul': return level.a * level.b;
+                case 'div': return level.a / level.b;
+                case 'add3': return level.a + level.b + level.c;
+                case 'mul3': return level.a * level.b * level.c;
+                case 'mixed':
+                case 'logic':
+                case 'sequence':
+                    return level.answer;
+                default: return 0;
+            }
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('answerInput');
+            const userAnswer = parseInt(input.value);
+            const level = levels[gameState.currentLevel - 1];
+            const correct = getCorrectAnswer(level);
+            
+            if (isNaN(userAnswer)) {
+                shakeElement(input);
+                return;
+            }
+            
+            if (userAnswer === correct) {
+                levelComplete();
+            } else {
+                wrongAnswer();
+            }
+        }
+
+        function wrongAnswer() {
+            gameState.lives--;
+            updateLives();
+            
+            if (gameState.lives <= 0) {
+                gameOver();
+            } else {
+                const input = document.getElementById('answerInput');
+                input.style.borderColor = '#ff006e';
+                setTimeout(() => {
+                    input.style.borderColor = '#00d4ff';
+                    input.value = '';
+                    input.focus();
+                }, 500);
+            }
+        }
+
+        function updateLives() {
+            const container = document.getElementById('livesContainer');
+            container.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'heart' + (i >= gameState.lives ? ' lost' : '');
+                heart.textContent = '❤️';
+                container.appendChild(heart);
+            }
+        }
+
+        function startTimer() {
+            clearInterval(gameState.timerInterval);
+            const timerEl = document.getElementById('timer');
+            
+            gameState.timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const seconds = (elapsed % 60).toString().padStart(2, '0');
+                timerEl.textContent = `⏱️ ${minutes}:${seconds}`;
+            }, 1000);
+        }
+
+        function showHint() {
+            const level = levels[gameState.currentLevel - 1];
+            document.getElementById('hintText').textContent = level.hint;
+            document.getElementById('hintBox').classList.add('show');
+            gameState.score = Math.max(0, gameState.score - 50);
+            updateStats();
+        }
+
+        function levelComplete() {
+            clearInterval(gameState.timerInterval);
+            
+            const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const level = levels[gameState.currentLevel - 1];
+            
+            // Calcula estrelas (baseado no tempo e vidas)
+            let stars = 1;
+            if (gameState.lives === 3) stars++;
+            if (elapsed < 30) stars++;
+            
+            // Pontuação
+            const basePoints = 100;
+            const timeBonus = Math.max(0, 60 - elapsed) * 2;
+            const lifeBonus = gameState.lives * 50;
+            const points = basePoints + timeBonus + lifeBonus;
+            
+            gameState.score += points;
+            gameState.stars += stars;
+            
+            if (!gameState.completedLevels.includes(gameState.currentLevel)) {
+                gameState.completedLevels.push(gameState.currentLevel);
+            }
+            gameState.levelStars[gameState.currentLevel] = stars;
+            
+            updateStats();
+            
+            // Mostra modal
+            const modal = document.getElementById('resultModal');
+            document.getElementById('modalTitle').textContent = 'Parabéns! 🎉';
+            document.getElementById('modalTitle').className = 'success';
+            document.getElementById('modalStars').textContent = '⭐'.repeat(stars);
+            document.getElementById('modalMessage').textContent = `Você completou a Fase ${gameState.currentLevel}!`;
+            document.getElementById('modalScore').textContent = `+${points} pontos`;
+            document.getElementById('nextBtn').style.display = gameState.currentLevel < 50 ? 'inline-block' : 'none';
+            
+            modal.classList.add('active');
+        }
+
+        function gameOver() {
+            clearInterval(gameState.timerInterval);
+            const modal = document.getElementById('resultModal');
+            document.getElementById('modalTitle').textContent = 'Game Over! 💔';
+            document.getElementById('modalTitle').className = 'error';
+            document.getElementById('modalStars').textContent = '💀';
+            document.getElementById('modalMessage').textContent = 'Você perdeu todas as vidas!';
+            document.getElementById('modalScore').textContent = 'Tente novamente!';
+            document.getElementById('nextBtn').style.display = 'none';
+            modal.classList.add('active');
+        }
+
+        function nextLevel() {
+            document.getElementById('resultModal').classList.remove('active');
+            if (gameState.currentLevel < 50) {
+                startLevel(gameState.currentLevel + 1);
+            }
+        }
+
+        function backToMenu() {
+            clearInterval(gameState.timerInterval);
+            document.getElementById('resultModal').classList.remove('active');
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('levelMenu').classList.add('active');
+            renderLevelGrid();
+        }
+
+        function updateStats() {
+            document.getElementById('currentLevel').textContent = gameState.currentLevel;
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('totalStars').textContent = gameState.stars;
+        }
+
+        function shakeElement(el) {
+            el.style.animation = 'shake 0.5s';
+            setTimeout(() => el.style.animation = '', 500);
+        }
+
+        // Tecla Enter para responder
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && document.getElementById('gameScreen').classList.contains('active')) {
+                checkAnswer();
+            }
+        });
+
+        // Inicia o jogo
+        initGame();
+    </script>
+</body>
+</html>
